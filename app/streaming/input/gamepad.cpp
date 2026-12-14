@@ -68,11 +68,13 @@ static void activateDualSenseAudio(SDL_GameController* controller,
     if (!headset) {
         route[5] = 0xff;
         // The DualSense microphone gain is a separate 0x00-0x40 field.
-        // Keep the audio-control byte limited to internal-mic routing: 0xff
-        // also enables the microphone attenuation bits and makes USB capture
-        // extremely quiet before our software gain is ever applied.
+        // Audio-control byte: bit 0 selects the internal mic, bits 4-5 are
+        // the output path. Path 0 (0x00) mutes the internal speaker, so use
+        // path 3 (0x30), which plays the right channel on the speaker. Avoid
+        // 0xff: it also enables the microphone attenuation bits and makes USB
+        // capture extremely quiet before our software gain is ever applied.
         route[6] = 0x40;
-        route[7] = 0x01;
+        route[7] = 0x31;
     }
 
     bool routeOk = sendDualSenseEffect(controller, route);
